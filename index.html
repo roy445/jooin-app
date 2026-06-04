@@ -1,0 +1,1891 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>揪一下</title>
+  <meta name="theme-color" content="#2389a8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="揪一下" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="app-icon.svg" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='white'/%3E%3Cpath d='M18 22a20 20 0 0 1 28-1M48 28a20 20 0 0 1-7 20M34 52a20 20 0 0 1-18-11M14 34a20 20 0 0 1 3-10' fill='none' stroke='%232389a8' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='14' r='7' fill='%232389a8'/%3E%3Ccircle cx='14' cy='32' r='7' fill='%232389a8'/%3E%3Ccircle cx='32' cy='50' r='7' fill='%232389a8'/%3E%3Ccircle cx='50' cy='32' r='7' fill='%2372bed0'/%3E%3Cpath d='M50 6a8 8 0 0 0-8 8c0 7 8 15 8 15s8-8 8-15a8 8 0 0 0-8-8Z' fill='%2372bed0'/%3E%3Ccircle cx='50' cy='14' r='3' fill='white'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --ink: #232220;
+      --muted: #756f68;
+      --paper: #fffaf0;
+      --line: #eadfcf;
+      --mint: #91d6c4;
+      --coral: #ff8f70;
+      --sun: #ffd36a;
+      --sky: #79aee8;
+      --white: #ffffff;
+      --shadow: 0 18px 45px rgba(60, 45, 25, 0.14);
+      --blue: #2389a8;
+      --blue-soft: #72bed0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 15% 8%, rgba(114, 190, 208, 0.26), transparent 20rem),
+        linear-gradient(145deg, #f8fbfb 0%, #edf7f5 54%, #fff8ef 100%);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(100%, 480px);
+      min-height: 100vh;
+      margin: 0 auto;
+      background: #f8fbfb;
+      border-left: 1px solid rgba(35, 137, 168, 0.08);
+      border-right: 1px solid rgba(35, 137, 168, 0.08);
+      position: relative;
+      overflow: hidden;
+      padding-bottom: 92px;
+    }
+
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.82), transparent 10rem),
+        radial-gradient(circle at 28% 20%, rgba(255, 211, 106, 0.52), transparent 18rem),
+        linear-gradient(145deg, #fff4d8 0%, #e9f9f4 52%, #fff1ec 100%);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-scene {
+      position: relative;
+      width: min(78vw, 320px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .friend-dot {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      opacity: 0.74;
+      box-shadow: 0 12px 24px rgba(35, 34, 32, 0.16);
+      transform: translate(-50%, -50%) translate(var(--start-x), var(--start-y));
+      animation: gatherDot 1.35s cubic-bezier(0.2, 0.82, 0.18, 1) forwards,
+        orbitDot 0.74s linear 1.1s forwards,
+        fuseDot 0.42s ease 1.7s forwards;
+    }
+
+    .friend-dot.blue {
+      --start-x: -120px;
+      --start-y: -120px;
+      --ring-x: 0px;
+      --ring-y: -42px;
+      background: rgba(46, 148, 185, 0.78);
+    }
+
+    .friend-dot.orange {
+      --start-x: 120px;
+      --start-y: -118px;
+      --ring-x: 42px;
+      --ring-y: 0px;
+      background: rgba(255, 143, 112, 0.78);
+    }
+
+    .friend-dot.green {
+      --start-x: -118px;
+      --start-y: 118px;
+      --ring-x: -42px;
+      --ring-y: 0px;
+      background: rgba(69, 184, 145, 0.78);
+    }
+
+    .friend-dot.yellow {
+      --start-x: 118px;
+      --start-y: 120px;
+      --ring-x: 0px;
+      --ring-y: 42px;
+      background: rgba(255, 202, 75, 0.82);
+    }
+
+    .pin {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 76px;
+      height: 76px;
+      color: #2e94b9;
+      filter: drop-shadow(0 16px 25px rgba(46, 148, 185, 0.22));
+      transform: translate(-50%, -50%) scale(0.2);
+      opacity: 0;
+    }
+
+    .main-pin {
+      animation: pinAppear 0.72s ease 1.68s forwards,
+        pinSpin 0.52s cubic-bezier(0.2, 0.82, 0.18, 1) 2.26s forwards,
+        pinFade 0.44s ease 2.7s forwards;
+    }
+
+    .launch-pin {
+      width: 42px;
+      height: 42px;
+      color: #39b9e1;
+      filter: drop-shadow(0 14px 20px rgba(46, 148, 185, 0.28));
+      animation: launchPin 0.72s cubic-bezier(0.16, 0.84, 0.2, 1) 2.42s forwards;
+    }
+
+    .pin svg {
+      width: 100%;
+      height: 100%;
+      fill: currentColor;
+    }
+
+    .pin .glow {
+      fill: rgba(255, 255, 255, 0.82);
+      animation: innerGlow 0.78s ease-in-out 1.82s infinite alternate;
+    }
+
+    .splash-title {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 20px;
+      text-align: center;
+      animation: titleIn 0.58s ease 0.76s both;
+    }
+
+    .splash-title h2 {
+      margin: 0;
+      font-size: 34px;
+      letter-spacing: 0;
+    }
+
+    .splash-title p {
+      margin: -6px 0 0;
+      color: #6b625a;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .hero {
+      position: relative;
+      padding: 22px 18px 18px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 86% 8%, rgba(255, 211, 106, 0.56), transparent 5.8rem),
+        linear-gradient(155deg, #e6fbfb 0%, #ffffff 48%, #fff3e7 100%);
+      isolation: isolate;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      right: -26px;
+      bottom: -38px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: rgba(35, 137, 168, 0.1);
+      z-index: -1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(35, 137, 168, 0.18);
+      animation: floaty 3.2s ease-in-out infinite;
+    }
+
+    .logo svg {
+      width: 30px;
+      height: 30px;
+      fill: none;
+      stroke: var(--blue);
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .logo .fill-blue {
+      fill: var(--blue);
+      stroke: #fff;
+      stroke-width: 1.5;
+    }
+
+    .logo .fill-soft {
+      fill: var(--blue-soft);
+      stroke: #fff;
+      stroke-width: 1.5;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand span {
+      color: #5c5550;
+      font-size: 12px;
+    }
+
+    .admin-toggle {
+      display: none;
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--ink);
+      box-shadow: 0 10px 22px rgba(50, 40, 20, 0.1);
+    }
+
+    .admin-toggle svg,
+    .icon-btn svg,
+    .tab svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .headline {
+      margin: 28px 0 4px;
+      font-size: 31px;
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subline {
+      margin: 0;
+      color: #514b45;
+      line-height: 1.65;
+      font-size: 15px;
+      max-width: 320px;
+    }
+
+    .quick-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      min-height: 72px;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(35, 137, 168, 0.08);
+      box-shadow: 0 10px 24px rgba(35, 137, 168, 0.08);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 20px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    main {
+      padding: 16px;
+    }
+
+    .view {
+      display: none;
+      animation: rise 0.32s ease both;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 8px 0 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #38443f;
+      background: rgba(145, 214, 196, 0.45);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .trip-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .trip-card {
+      border: 1px solid rgba(234, 223, 207, 0.96);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 14px 34px rgba(31, 86, 97, 0.1);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .trip-card:active {
+      transform: scale(0.99);
+    }
+
+    .trip-art {
+      height: 150px;
+      position: relative;
+      background: linear-gradient(135deg, var(--sun), var(--mint));
+      overflow: hidden;
+    }
+
+    .trip-art::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--photo) center/cover;
+      opacity: 0.92;
+    }
+
+    .trip-art::after {
+      content: "";
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      right: -24px;
+      top: -24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.44);
+      animation: pulse 2.8s ease-in-out infinite;
+    }
+
+    .trip-body {
+      padding: 14px;
+    }
+
+    .trip-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #edf7f6;
+      color: #386c75;
+      font-size: 12px;
+    }
+
+    .trip-card h3 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      line-height: 1.25;
+    }
+
+    .trip-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .trip-actions {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    .primary {
+      min-height: 46px;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 12px 20px rgba(35, 137, 168, 0.18);
+    }
+
+    .secondary {
+      min-height: 46px;
+      border-radius: 8px;
+      background: #fff5e7;
+      color: var(--ink);
+      font-weight: 800;
+      border: 1px solid #ead7bd;
+    }
+
+    .icon-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      background: #edf7f6;
+      color: var(--blue);
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .form {
+      display: grid;
+      gap: 11px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: #4d4741;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid #ded0bd;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--ink);
+      outline: none;
+      padding: 12px;
+      min-height: 44px;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--coral);
+      box-shadow: 0 0 0 3px rgba(255, 143, 112, 0.18);
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .people-list,
+    .idea-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .mini-card {
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+    }
+
+    .mini-card strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .mini-card span,
+    .mini-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .empty {
+      padding: 22px 14px;
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed #d8c8b6;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.52);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 88px;
+      z-index: 10;
+      width: min(92vw, 420px);
+      transform: translate(-50%, 20px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #232220;
+      color: white;
+      box-shadow: 0 16px 35px rgba(35, 34, 32, 0.22);
+      transition: 0.24s ease;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .friend-login {
+      position: fixed;
+      inset: 0;
+      z-index: 42;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 50% 28%, rgba(255, 211, 106, 0.42), transparent 12rem),
+        linear-gradient(145deg, #f8fbfb 0%, #e9f9f4 58%, #fff8ef 100%);
+    }
+
+    body.friend-ready .friend-login {
+      display: none;
+    }
+
+    .login-card {
+      width: min(100%, 380px);
+      padding: 18px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid rgba(35, 137, 168, 0.12);
+      box-shadow: 0 24px 60px rgba(31, 86, 97, 0.16);
+      animation: rise 0.32s ease both;
+    }
+
+    .login-card h2 {
+      margin: 12px 0 6px;
+      font-size: 25px;
+      letter-spacing: 0;
+    }
+
+    .login-card p,
+    .friend-chip {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .friend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: #edf7f6;
+      color: #386c75;
+      font-weight: 900;
+    }
+
+    .friend-name-field {
+      display: none;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      place-items: end center;
+      padding: 18px;
+      background: rgba(35, 34, 32, 0.36);
+    }
+
+    .modal.show {
+      display: grid;
+    }
+
+    .sheet {
+      width: min(100%, 456px);
+      max-height: 86vh;
+      overflow: auto;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255, 250, 240, 0.98);
+      box-shadow: 0 24px 60px rgba(35, 34, 32, 0.24);
+      animation: sheetIn 0.28s ease both;
+    }
+
+    .sheet-art {
+      min-height: 150px;
+      background: var(--photo) center/cover;
+    }
+
+    .sheet-body {
+      padding: 16px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .sheet h2 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    .detail-grid {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .detail-row {
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--line);
+    }
+
+    .detail-row strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 12px;
+      color: #514b45;
+    }
+
+    .detail-row span,
+    .detail-plan {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .detail-plan {
+      white-space: pre-line;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      z-index: 9;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      width: min(calc(100% - 24px), 456px);
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(35, 137, 168, 0.12);
+      box-shadow: 0 18px 40px rgba(31, 86, 97, 0.16);
+      transform: translateX(-50%);
+      backdrop-filter: blur(16px);
+    }
+
+    .tab {
+      display: grid;
+      place-items: center;
+      gap: 3px;
+      min-height: 54px;
+      border-radius: 8px;
+      background: transparent;
+      color: #6f675f;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .tab.active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .admin-only {
+      display: none;
+    }
+
+    .admin-on .admin-only {
+      display: block;
+    }
+
+    .admin-on .tab.admin-only {
+      display: grid;
+    }
+
+    .admin-on .bottom-nav {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .tiny-note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .cloud-tools {
+      margin-top: 12px;
+    }
+
+    .cloud-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .cloud-status::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #c9bfb4;
+    }
+
+    .cloud-status.on::before {
+      background: var(--mint);
+      box-shadow: 0 0 0 4px rgba(145, 214, 196, 0.22);
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sql-box {
+      min-height: 170px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-5px) rotate(4deg); }
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.35; }
+      50% { transform: scale(1.22); opacity: 0.58; }
+    }
+
+    @keyframes gatherDot {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translate(var(--start-x), var(--start-y)) scale(0.8);
+      }
+      24% {
+        opacity: 0.78;
+      }
+      100% {
+        opacity: 0.82;
+        transform: translate(-50%, -50%) translate(var(--ring-x), var(--ring-y)) scale(1);
+      }
+    }
+
+    @keyframes orbitDot {
+      0% {
+        transform: translate(-50%, -50%) rotate(0deg) translate(var(--ring-x), var(--ring-y)) scale(1);
+      }
+      100% {
+        transform: translate(-50%, -50%) rotate(-185deg) translate(var(--ring-x), var(--ring-y)) scale(1);
+      }
+    }
+
+    @keyframes fuseDot {
+      to {
+        opacity: 0;
+        transform: translate(-50%, -50%) translate(0, 0) scale(0.38);
+      }
+    }
+
+    @keyframes pinAppear {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.18) translateY(8px);
+      }
+      72% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.08) translateY(-2px);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1) translateY(0);
+      }
+    }
+
+    @keyframes innerGlow {
+      from { opacity: 0.56; }
+      to { opacity: 1; }
+    }
+
+    @keyframes pinSpin {
+      to {
+        transform: translate(-50%, -50%) scale(1.04) rotate(520deg);
+      }
+    }
+
+    @keyframes launchPin {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.1) rotate(0deg);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1) rotate(16deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + 108px), calc(-50% - 116px)) scale(0.8) rotate(28deg);
+      }
+    }
+
+    @keyframes pinFade {
+      to {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.92) rotate(560deg);
+      }
+    }
+
+    @keyframes titleIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes sheetIn {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 360px) {
+      .headline {
+        font-size: 29px;
+      }
+
+      .two {
+        grid-template-columns: 1fr;
+      }
+
+      .tab {
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="splash" id="splash" aria-label="揪一下啟動畫面">
+    <div class="splash-scene" aria-hidden="true">
+      <span class="friend-dot blue"></span>
+      <span class="friend-dot orange"></span>
+      <span class="friend-dot green"></span>
+      <span class="friend-dot yellow"></span>
+      <div class="pin main-pin">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 22s7-5.6 7-12a7 7 0 0 0-14 0c0 6.4 7 12 7 12Z"></path>
+          <circle class="glow" cx="12" cy="10" r="2.7"></circle>
+        </svg>
+      </div>
+      <div class="pin launch-pin">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 22s7-5.6 7-12a7 7 0 0 0-14 0c0 6.4 7 12 7 12Z"></path>
+          <circle class="glow" cx="12" cy="10" r="2.7"></circle>
+        </svg>
+      </div>
+      <div class="splash-title">
+        <h2>揪一下</h2>
+        <p>一起出發</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="friend-login" id="friendLogin">
+    <div class="login-card">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M6.2 7.3a7.1 7.1 0 0 1 8.9-1.6"></path>
+          <path d="M17.8 8.7a7.1 7.1 0 0 1-1.1 8.2"></path>
+          <path d="M14.9 18.3a7.1 7.1 0 0 1-8.2-1.1"></path>
+          <path d="M5.2 14.9a7.1 7.1 0 0 1-.1-5.7"></path>
+          <circle class="fill-blue" cx="12" cy="5.2" r="2.1"></circle>
+          <circle class="fill-blue" cx="5.2" cy="12" r="2.1"></circle>
+          <circle class="fill-blue" cx="12" cy="18.8" r="2.1"></circle>
+          <circle class="fill-soft" cx="18.8" cy="12" r="2.1"></circle>
+          <path class="fill-soft" d="M18.7 2.7a2.5 2.5 0 0 0-2.5 2.5c0 2.2 2.5 4.6 2.5 4.6s2.5-2.4 2.5-4.6a2.5 2.5 0 0 0-2.5-2.5Z"></path>
+          <circle cx="18.7" cy="5.2" r=".7" stroke="#fff"></circle>
+        </svg>
+      </div>
+      <h2>輸入你的代碼</h2>
+      <p>不用密碼。輸入主揪給你的代碼後，報名和意見會自動用你的名字記錄。</p>
+      <form class="form" id="friendLoginForm">
+        <label>朋友代碼
+          <input id="friendLoginCode" type="text" placeholder="例如：aming" required />
+        </label>
+        <button class="primary" type="submit">進入揪一下</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="app" id="app">
+    <header class="hero">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M6.2 7.3a7.1 7.1 0 0 1 8.9-1.6"></path>
+              <path d="M17.8 8.7a7.1 7.1 0 0 1-1.1 8.2"></path>
+              <path d="M14.9 18.3a7.1 7.1 0 0 1-8.2-1.1"></path>
+              <path d="M5.2 14.9a7.1 7.1 0 0 1-.1-5.7"></path>
+              <circle class="fill-blue" cx="12" cy="5.2" r="2.1"></circle>
+              <circle class="fill-blue" cx="5.2" cy="12" r="2.1"></circle>
+              <circle class="fill-blue" cx="12" cy="18.8" r="2.1"></circle>
+              <circle class="fill-soft" cx="18.8" cy="12" r="2.1"></circle>
+              <path class="fill-soft" d="M18.7 2.7a2.5 2.5 0 0 0-2.5 2.5c0 2.2 2.5 4.6 2.5 4.6s2.5-2.4 2.5-4.6a2.5 2.5 0 0 0-2.5-2.5Z"></path>
+              <circle cx="18.7" cy="5.2" r=".7" stroke="#fff"></circle>
+            </svg>
+          </div>
+          <div>
+            <h1>揪一下</h1>
+            <span>朋友出門報名小站</span>
+          </div>
+        </div>
+        <button class="admin-toggle" id="adminToggle" title="後台模式" aria-label="後台模式">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2v4"></path>
+            <path d="M12 18v4"></path>
+            <path d="m4.93 4.93 2.83 2.83"></path>
+            <path d="m16.24 16.24 2.83 2.83"></path>
+            <path d="M2 12h4"></path>
+            <path d="M18 12h4"></path>
+            <path d="m4.93 19.07 2.83-2.83"></path>
+            <path d="m16.24 7.76 2.83-2.83"></path>
+          </svg>
+        </button>
+      </div>
+      <h2 class="headline">今天想去哪裡晃晃？</h2>
+      <p class="subline">把你想約的行程丟上來，朋友按一下就能報名，也可以留下想法和路線靈感。</p>
+      <div class="quick-stats">
+        <div class="stat"><strong id="tripCount">0</strong><span>個行程</span></div>
+        <div class="stat"><strong id="joinCount">0</strong><span>人報名</span></div>
+        <div class="stat"><strong id="ideaCount">0</strong><span>個意見</span></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="view active" id="homeView">
+        <div class="section-head">
+          <h2>最近可以跟</h2>
+          <span class="pill">輕鬆約，不用群組洗版</span>
+        </div>
+        <div class="trip-list" id="tripList"></div>
+      </section>
+
+      <section class="view" id="joinView">
+        <div class="section-head">
+          <h2>我要報名</h2>
+          <span class="pill">先卡位再說</span>
+        </div>
+        <div class="panel">
+          <form class="form" id="joinForm">
+            <label>選行程
+              <select id="joinTrip"></select>
+            </label>
+            <div class="friend-chip" id="joinFriendChip">目前登入</div>
+            <label class="friend-name-field">你的名字
+              <input id="joinName" type="text" placeholder="例如：阿明" required />
+            </label>
+            <label>備註
+              <textarea id="joinNote" placeholder="想吃什麼、能不能載人、會不會遲到一點點"></textarea>
+            </label>
+            <button class="primary" type="submit">報名</button>
+          </form>
+        </div>
+        <div class="people-list" id="peopleList"></div>
+      </section>
+
+      <section class="view" id="ideaView">
+        <div class="section-head">
+          <h2>提意見</h2>
+          <span class="pill">想法都丟過來</span>
+        </div>
+        <div class="panel">
+          <form class="form" id="ideaForm">
+            <label>關於哪個行程
+              <select id="ideaTrip"></select>
+            </label>
+            <div class="friend-chip" id="ideaFriendChip">目前登入</div>
+            <label class="friend-name-field">你的名字
+              <input id="ideaName" type="text" placeholder="例如：小羽" required />
+            </label>
+            <label>你的提案
+              <textarea id="ideaText" placeholder="可以換景點、順路買飲料、或推薦餐廳" required></textarea>
+            </label>
+            <button class="primary" type="submit">送出意見</button>
+          </form>
+        </div>
+        <div class="idea-list" id="ideaList"></div>
+      </section>
+
+      <section class="view admin-only" id="adminView">
+        <div class="section-head">
+          <h2>後台上傳行程</h2>
+          <span class="pill">只有你會用到</span>
+        </div>
+        <div class="panel">
+          <form class="form" id="tripForm">
+            <label>行程名稱
+              <input id="tripTitle" type="text" placeholder="例如：淡水夕陽亂走" required />
+            </label>
+            <div class="two">
+              <label>日期
+                <input id="tripDate" type="date" required />
+              </label>
+              <label>時間
+                <input id="tripTime" type="time" required />
+              </label>
+            </div>
+            <label>集合地點
+              <input id="tripPlace" type="text" placeholder="例如：捷運紅樹林站 2 號出口" required />
+            </label>
+            <label>封面照片網址
+              <input id="tripPhoto" type="url" placeholder="貼 Unsplash 或自己的圖片網址" />
+            </label>
+          <label>行程描述
+            <textarea id="tripDesc" placeholder="簡單寫一下去哪、吃什麼、會不會很累" required></textarea>
+          </label>
+          <label>詳細流程
+            <textarea id="tripDetails" placeholder="例如：
+13:30 捷運站集合
+14:00 搭公車去海邊
+15:00 咖啡廳休息
+17:20 看夕陽
+交通：搭紅 26 或一起叫車" required></textarea>
+          </label>
+          <button class="primary" type="submit">新增行程</button>
+          </form>
+          <p class="tiny-note">目前是本機版後台，資料存在這台瀏覽器。要給大家共用時，可以再接 Firebase 或 Supabase。</p>
+        </div>
+
+        <div class="panel cloud-tools">
+          <div class="cloud-status" id="cloudStatus">雲端尚未設定</div>
+          <form class="form" id="cloudForm">
+            <label>Supabase Project URL
+              <input id="cloudUrl" type="url" placeholder="https://你的專案.supabase.co" />
+            </label>
+            <label>Supabase anon key
+              <input id="cloudKey" type="password" placeholder="貼上 anon public key" />
+            </label>
+            <div class="button-row">
+              <button class="primary" type="submit">儲存雲端設定</button>
+              <button class="secondary" id="syncDown" type="button">從雲端同步</button>
+            </div>
+            <button class="secondary" id="syncUp" type="button">把目前資料推到雲端</button>
+          </form>
+          <p class="tiny-note">先在 Supabase SQL Editor 執行下面這段，再把 Project URL 和 anon key 貼上來。</p>
+          <textarea class="sql-box" id="schemaSql" readonly></textarea>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="主選單">
+      <button class="tab active" data-view="homeView" type="button">
+        <svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>
+        行程
+      </button>
+      <button class="tab" data-view="joinView" type="button">
+        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6"></path><path d="M22 11h-6"></path></svg>
+        報名
+      </button>
+      <button class="tab" data-view="ideaView" type="button">
+        <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path></svg>
+        意見
+      </button>
+      <button class="tab admin-only" data-view="adminView" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+        後台
+      </button>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+    <div class="modal" id="detailModal" aria-hidden="true">
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+        <div class="sheet-art" id="detailPhoto"></div>
+        <div class="sheet-body">
+          <div class="sheet-head">
+            <h2 id="detailTitle"></h2>
+            <button class="icon-btn" id="closeDetail" type="button" title="關閉" aria-label="關閉">
+              <svg viewBox="0 0 24 24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+          </div>
+          <p id="detailDesc"></p>
+          <div class="detail-grid">
+            <div class="detail-row">
+              <strong>時間</strong>
+              <span id="detailTime"></span>
+            </div>
+            <div class="detail-row">
+              <strong>集合地點</strong>
+              <span id="detailPlace"></span>
+            </div>
+            <div class="detail-row">
+              <strong>詳細流程 / 怎麼去</strong>
+              <div class="detail-plan" id="detailPlan"></div>
+            </div>
+          </div>
+          <div class="button-row">
+            <button class="primary" id="detailJoin" type="button">我要報名</button>
+            <button class="secondary" id="detailIdea" type="button">提意見</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const starterTrips = [
+      {
+        id: crypto.randomUUID(),
+        title: "北海岸吹風吃甜點",
+        date: "2026-06-07",
+        time: "13:30",
+        place: "捷運淡水站",
+        photo: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+        desc: "先去海邊走走，找一間看得到海的咖啡廳，傍晚看夕陽。",
+        details: "13:30 捷運淡水站集合\n14:00 搭公車到北海岸\n15:00 找海景咖啡廳休息\n17:20 看夕陽\n交通：捷運到淡水，後面搭公車或一起叫車"
+      },
+      {
+        id: crypto.randomUUID(),
+        title: "夜市吃到需要散步",
+        date: "2026-06-15",
+        time: "18:20",
+        place: "劍潭站 1 號出口",
+        photo: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=80",
+        desc: "每個人挑一攤，最後投票誰點得最讚。吃完去河堤慢慢走。",
+        details: "18:20 劍潭站 1 號出口集合\n18:40 先吃主食\n19:30 每人挑一攤小吃\n20:30 買飲料去河堤散步\n交通：捷運到劍潭，結束可各自搭捷運回家"
+      }
+    ];
+
+    const DEFAULT_CLOUD = {
+      url: "https://cboetqyjxzvyuxijfgxq.supabase.co",
+      key: "sb_publishable_iPxis_8Z6_86E45qS9ZgkQ_il5wozoe"
+    };
+
+    const state = {
+      trips: read("trips", starterTrips),
+      joins: read("joins", []),
+      ideas: read("ideas", []),
+      friends: read("friends", []),
+      currentFriend: read("current_friend", null),
+      cloud: readCloud(),
+      admin: false
+    };
+
+    const app = document.querySelector("#app");
+    const splash = document.querySelector("#splash");
+    const views = document.querySelectorAll(".view");
+    const tabs = document.querySelectorAll(".tab");
+    const tripList = document.querySelector("#tripList");
+    const peopleList = document.querySelector("#peopleList");
+    const ideaList = document.querySelector("#ideaList");
+    const joinTrip = document.querySelector("#joinTrip");
+    const ideaTrip = document.querySelector("#ideaTrip");
+    const toast = document.querySelector("#toast");
+    const cloudStatus = document.querySelector("#cloudStatus");
+    const schemaSql = document.querySelector("#schemaSql");
+
+    const supabaseSchema = `create table if not exists trips (
+  id text primary key,
+  title text not null,
+  date date not null,
+  time time not null,
+  place text not null,
+  photo text,
+  description text not null,
+  details text,
+  created_at timestamptz default now()
+);
+
+alter table trips add column if not exists details text;
+
+create table if not exists friends (
+  code text primary key,
+  name text not null,
+  created_at timestamptz default now()
+);
+
+create table if not exists joins (
+  id text primary key,
+  trip_id text references trips(id) on delete cascade,
+  friend_code text,
+  name text not null,
+  note text,
+  created_at timestamptz default now()
+);
+
+alter table joins add column if not exists friend_code text;
+
+create table if not exists ideas (
+  id text primary key,
+  trip_id text references trips(id) on delete cascade,
+  friend_code text,
+  name text not null,
+  text text not null,
+  created_at timestamptz default now()
+);
+
+alter table ideas add column if not exists friend_code text;
+
+alter table trips enable row level security;
+alter table friends enable row level security;
+alter table joins enable row level security;
+alter table ideas enable row level security;
+
+drop policy if exists "friends can read trips" on trips;
+drop policy if exists "friends can add trips" on trips;
+drop policy if exists "friends can update trips" on trips;
+drop policy if exists "friends can delete trips" on trips;
+drop policy if exists "friends can read friends" on friends;
+drop policy if exists "friends can add friends" on friends;
+drop policy if exists "friends can update friends" on friends;
+drop policy if exists "friends can delete friends" on friends;
+drop policy if exists "friends can read joins" on joins;
+drop policy if exists "friends can add joins" on joins;
+drop policy if exists "friends can update joins" on joins;
+drop policy if exists "friends can delete joins" on joins;
+drop policy if exists "friends can read ideas" on ideas;
+drop policy if exists "friends can add ideas" on ideas;
+drop policy if exists "friends can update ideas" on ideas;
+drop policy if exists "friends can delete ideas" on ideas;
+
+create policy "friends can read trips" on trips for select using (true);
+create policy "friends can add trips" on trips for insert with check (true);
+create policy "friends can update trips" on trips for update using (true) with check (true);
+create policy "friends can delete trips" on trips for delete using (true);
+create policy "friends can read friends" on friends for select using (true);
+create policy "friends can add friends" on friends for insert with check (true);
+create policy "friends can update friends" on friends for update using (true) with check (true);
+create policy "friends can delete friends" on friends for delete using (true);
+create policy "friends can read joins" on joins for select using (true);
+create policy "friends can add joins" on joins for insert with check (true);
+create policy "friends can update joins" on joins for update using (true) with check (true);
+create policy "friends can delete joins" on joins for delete using (true);
+create policy "friends can read ideas" on ideas for select using (true);
+create policy "friends can add ideas" on ideas for insert with check (true);
+create policy "friends can update ideas" on ideas for update using (true) with check (true);
+create policy "friends can delete ideas" on ideas for delete using (true);`;
+
+    function read(key, fallback) {
+      const saved = localStorage.getItem(`jooin_${key}`);
+      return saved ? JSON.parse(saved) : fallback;
+    }
+
+    function readCloud() {
+      const saved = read("cloud", DEFAULT_CLOUD);
+      return {
+        url: normalizeSupabaseUrl(saved.url || DEFAULT_CLOUD.url),
+        key: saved.key || DEFAULT_CLOUD.key
+      };
+    }
+
+    function normalizeSupabaseUrl(url) {
+      return url.trim().replace(/\/rest\/v1\/?$/, "").replace(/\/$/, "");
+    }
+
+    function save() {
+      localStorage.setItem("jooin_trips", JSON.stringify(state.trips));
+      localStorage.setItem("jooin_joins", JSON.stringify(state.joins));
+      localStorage.setItem("jooin_ideas", JSON.stringify(state.ideas));
+      localStorage.setItem("jooin_friends", JSON.stringify(state.friends));
+      localStorage.setItem("jooin_current_friend", JSON.stringify(state.currentFriend));
+      localStorage.setItem("jooin_cloud", JSON.stringify(state.cloud));
+    }
+
+    function formatDate(date, time) {
+      const target = new Date(`${date}T${time || "00:00"}`);
+      return target.toLocaleDateString("zh-TW", { month: "short", day: "numeric", weekday: "short" }) + ` ${time}`;
+    }
+
+    function tripById(id) {
+      return state.trips.find((trip) => trip.id === id);
+    }
+
+    function render() {
+      renderStats();
+      renderTrips();
+      renderSelects();
+      renderJoins();
+      renderIdeas();
+      renderCloud();
+      renderFriend();
+    }
+
+    function renderFriend() {
+      if (state.currentFriend) {
+        document.body.classList.add("friend-ready");
+        document.querySelector("#joinName").value = state.currentFriend.name;
+        document.querySelector("#ideaName").value = state.currentFriend.name;
+        document.querySelector("#joinFriendChip").textContent = `目前登入：${state.currentFriend.name}`;
+        document.querySelector("#ideaFriendChip").textContent = `目前登入：${state.currentFriend.name}`;
+      } else {
+        document.body.classList.remove("friend-ready");
+      }
+    }
+
+    function renderCloud() {
+      const isReady = Boolean(state.cloud.url && state.cloud.key);
+      cloudStatus.textContent = isReady ? "雲端已設定" : "雲端尚未設定";
+      cloudStatus.classList.toggle("on", isReady);
+      document.querySelector("#cloudUrl").value = state.cloud.url || "";
+      document.querySelector("#cloudKey").value = state.cloud.key || "";
+      schemaSql.value = supabaseSchema;
+    }
+
+    function renderStats() {
+      document.querySelector("#tripCount").textContent = state.trips.length;
+      document.querySelector("#joinCount").textContent = state.joins.length;
+      document.querySelector("#ideaCount").textContent = state.ideas.length;
+    }
+
+    function renderTrips() {
+      if (!state.trips.length) {
+        tripList.innerHTML = `<div class="empty">後台新增第一個行程吧。</div>`;
+        return;
+      }
+
+      tripList.innerHTML = state.trips.map((trip) => {
+        const joined = state.joins.filter((item) => item.tripId === trip.id).length;
+        const ideas = state.ideas.filter((item) => item.tripId === trip.id).length;
+        const photo = trip.photo || "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80";
+
+        return `
+          <article class="trip-card" onclick="openDetail('${trip.id}')">
+            <div class="trip-art" style="--photo: url('${photo}')"></div>
+            <div class="trip-body">
+              <div class="trip-meta">
+                <span class="tag">${formatDate(trip.date, trip.time)}</span>
+                <span class="tag">${trip.place}</span>
+              </div>
+              <h3>${escapeHtml(trip.title)}</h3>
+              <p>${escapeHtml(trip.desc)}</p>
+              <div class="trip-actions">
+                <button class="primary" type="button" onclick="event.stopPropagation(); quickJoin('${trip.id}')">${joined} 人想跟</button>
+                <button class="icon-btn" type="button" onclick="event.stopPropagation(); openDetail('${trip.id}')" title="看詳細" aria-label="看詳細">
+                  <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path><path d="M14 2v6h6"></path><path d="M16 13H8"></path><path d="M16 17H8"></path><path d="M10 9H8"></path></svg>
+                </button>
+                <button class="icon-btn" type="button" onclick="event.stopPropagation(); openIdea('${trip.id}')" title="${ideas} 個意見" aria-label="${ideas} 個意見">
+                  <svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path></svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderSelects() {
+      const options = state.trips.map((trip) => `<option value="${trip.id}">${escapeHtml(trip.title)}</option>`).join("");
+      joinTrip.innerHTML = options;
+      ideaTrip.innerHTML = options;
+    }
+
+    function renderJoins() {
+      if (!state.joins.length) {
+        peopleList.innerHTML = `<div class="empty">還沒有人報名，第一個卡位的人會很帥。</div>`;
+        return;
+      }
+
+      peopleList.innerHTML = state.joins.slice().reverse().map((join) => {
+        const trip = tripById(join.tripId);
+        return `
+          <div class="mini-card">
+            <strong>${escapeHtml(join.name)} 要跟</strong>
+            <span>${escapeHtml(trip?.title || "已刪除的行程")}</span>
+            ${join.note ? `<p>${escapeHtml(join.note)}</p>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderIdeas() {
+      if (!state.ideas.length) {
+        ideaList.innerHTML = `<div class="empty">目前沒有意見，可以先許願一間好吃的店。</div>`;
+        return;
+      }
+
+      ideaList.innerHTML = state.ideas.slice().reverse().map((idea) => {
+        const trip = tripById(idea.tripId);
+        return `
+          <div class="mini-card">
+            <strong>${escapeHtml(idea.name)} 提議</strong>
+            <span>${escapeHtml(trip?.title || "已刪除的行程")}</span>
+            <p>${escapeHtml(idea.text)}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function showView(id) {
+      views.forEach((view) => view.classList.toggle("active", view.id === id));
+      tabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.view === id));
+    }
+
+    function notice(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(notice.timer);
+      notice.timer = window.setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function canUseCloud() {
+      if (!state.cloud.url || !state.cloud.key) {
+        notice("先在後台填 Supabase 設定");
+        return false;
+      }
+
+      return true;
+    }
+
+    async function cloudRequest(path, options = {}) {
+      const base = normalizeSupabaseUrl(state.cloud.url);
+      const response = await fetch(`${base}/rest/v1/${path}`, {
+        ...options,
+        headers: {
+          apikey: state.cloud.key,
+          Authorization: `Bearer ${state.cloud.key}`,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates,return=minimal",
+          ...(options.headers || {})
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+
+      if (response.status === 204) return null;
+      const text = await response.text();
+      return text ? JSON.parse(text) : null;
+    }
+
+    function tripToCloud(trip) {
+      return {
+        id: trip.id,
+        title: trip.title,
+        date: trip.date,
+        time: trip.time,
+        place: trip.place,
+        photo: trip.photo,
+        description: trip.desc,
+        details: trip.details || ""
+      };
+    }
+
+    function tripFromCloud(trip) {
+      return {
+        id: trip.id,
+        title: trip.title,
+        date: trip.date,
+        time: trip.time?.slice(0, 5) || "12:00",
+        place: trip.place,
+        photo: trip.photo || "",
+        desc: trip.description,
+        details: trip.details || ""
+      };
+    }
+
+    function joinToCloud(join) {
+      return {
+        id: join.id,
+        trip_id: join.tripId,
+        friend_code: join.friendCode || null,
+        name: join.name,
+        note: join.note
+      };
+    }
+
+    function joinFromCloud(join) {
+      return {
+        id: join.id,
+        tripId: join.trip_id,
+        friendCode: join.friend_code || "",
+        name: join.name,
+        note: join.note || ""
+      };
+    }
+
+    function ideaToCloud(idea) {
+      return {
+        id: idea.id,
+        trip_id: idea.tripId,
+        friend_code: idea.friendCode || null,
+        name: idea.name,
+        text: idea.text
+      };
+    }
+
+    function ideaFromCloud(idea) {
+      return {
+        id: idea.id,
+        tripId: idea.trip_id,
+        friendCode: idea.friend_code || "",
+        name: idea.name,
+        text: idea.text
+      };
+    }
+
+    function friendFromCloud(friend) {
+      return { code: friend.code, name: friend.name };
+    }
+
+    async function addCloudRecord(table, record) {
+      if (!state.cloud.url || !state.cloud.key) return;
+
+      const mapper = {
+        trips: tripToCloud,
+        joins: joinToCloud,
+        ideas: ideaToCloud
+      }[table];
+
+      await cloudRequest(`${table}?on_conflict=id`, {
+        method: "POST",
+        body: JSON.stringify(mapper(record))
+      });
+    }
+
+    async function syncDownFromCloud(quiet = false) {
+      if (!canUseCloud()) return;
+
+      const [trips, friends, joins, ideas] = await Promise.all([
+        cloudRequest("trips?select=*&order=date.asc"),
+        cloudRequest("friends?select=*&order=created_at.asc"),
+        cloudRequest("joins?select=*&order=created_at.asc"),
+        cloudRequest("ideas?select=*&order=created_at.asc")
+      ]);
+
+      state.trips = trips.map(tripFromCloud);
+      state.friends = friends.map(friendFromCloud);
+      state.joins = joins.map(joinFromCloud);
+      state.ideas = ideas.map(ideaFromCloud);
+      save();
+      render();
+      if (!quiet) notice("雲端資料同步完成");
+    }
+
+    async function syncUpToCloud() {
+      if (!canUseCloud()) return;
+
+      if (state.trips.length) {
+        await cloudRequest("trips?on_conflict=id", {
+          method: "POST",
+          body: JSON.stringify(state.trips.map(tripToCloud))
+        });
+      }
+
+      if (state.joins.length) {
+        await cloudRequest("joins?on_conflict=id", {
+          method: "POST",
+          body: JSON.stringify(state.joins.map(joinToCloud))
+        });
+      }
+
+      if (state.ideas.length) {
+        await cloudRequest("ideas?on_conflict=id", {
+          method: "POST",
+          body: JSON.stringify(state.ideas.map(ideaToCloud))
+        });
+      }
+
+      notice("目前資料已推到雲端");
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    window.quickJoin = (tripId) => {
+      joinTrip.value = tripId;
+      showView("joinView");
+      document.querySelector("#joinName").focus();
+    };
+
+    window.openIdea = (tripId) => {
+      ideaTrip.value = tripId;
+      showView("ideaView");
+      document.querySelector("#ideaText").focus();
+    };
+
+    window.openDetail = (tripId) => {
+      const trip = tripById(tripId);
+      if (!trip) return;
+
+      const photo = trip.photo || "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80";
+      document.querySelector("#detailPhoto").style.setProperty("--photo", `url('${photo}')`);
+      document.querySelector("#detailTitle").textContent = trip.title;
+      document.querySelector("#detailDesc").textContent = trip.desc;
+      document.querySelector("#detailTime").textContent = formatDate(trip.date, trip.time);
+      document.querySelector("#detailPlace").textContent = trip.place;
+      document.querySelector("#detailPlan").textContent = trip.details || "還沒寫詳細流程，可以先去意見區催一下。";
+      document.querySelector("#detailJoin").onclick = () => {
+        closeDetail();
+        quickJoin(trip.id);
+      };
+      document.querySelector("#detailIdea").onclick = () => {
+        closeDetail();
+        openIdea(trip.id);
+      };
+      document.querySelector("#detailModal").classList.add("show");
+      document.querySelector("#detailModal").setAttribute("aria-hidden", "false");
+    };
+
+    function closeDetail() {
+      document.querySelector("#detailModal").classList.remove("show");
+      document.querySelector("#detailModal").setAttribute("aria-hidden", "true");
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => showView(tab.dataset.view));
+    });
+
+    document.querySelector("#friendLoginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const code = document.querySelector("#friendLoginCode").value.trim().toLowerCase();
+
+      if (state.cloud.url && state.cloud.key) {
+        await syncDownFromCloud(true).catch(() => {});
+      }
+
+      const friend = state.friends.find((item) => item.code.toLowerCase() === code);
+      if (!friend) {
+        notice("找不到這個代碼，請跟主揪確認");
+        return;
+      }
+
+      state.currentFriend = friend;
+      save();
+      renderFriend();
+      notice(`${friend.name}，歡迎回來`);
+    });
+
+    document.querySelector("#closeDetail").addEventListener("click", closeDetail);
+    document.querySelector("#detailModal").addEventListener("click", (event) => {
+      if (event.target.id === "detailModal") closeDetail();
+    });
+
+    document.querySelector("#adminToggle").addEventListener("click", () => {
+      state.admin = !state.admin;
+      app.classList.toggle("admin-on", state.admin);
+      notice(state.admin ? "後台模式開啟" : "後台模式關閉");
+      if (state.admin) showView("adminView");
+      if (!state.admin && document.querySelector("#adminView").classList.contains("active")) showView("homeView");
+    });
+
+    document.querySelector("#joinForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!state.trips.length) return notice("先新增一個行程");
+
+      const join = {
+        id: crypto.randomUUID(),
+        tripId: joinTrip.value,
+        friendCode: state.currentFriend?.code || "",
+        name: state.currentFriend?.name || document.querySelector("#joinName").value.trim(),
+        note: document.querySelector("#joinNote").value.trim()
+      };
+
+      state.joins.push(join);
+
+      event.target.reset();
+      save();
+      render();
+      notice("報名成功，位置先幫你留著");
+      addCloudRecord("joins", join).catch((error) => notice(`本機已儲存，雲端失敗：${friendlyError(error)}`));
+    });
+
+    document.querySelector("#ideaForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!state.trips.length) return notice("先新增一個行程");
+
+      const idea = {
+        id: crypto.randomUUID(),
+        tripId: ideaTrip.value,
+        friendCode: state.currentFriend?.code || "",
+        name: state.currentFriend?.name || document.querySelector("#ideaName").value.trim(),
+        text: document.querySelector("#ideaText").value.trim()
+      };
+
+      state.ideas.push(idea);
+
+      event.target.reset();
+      save();
+      render();
+      notice("收到，這個意見很可以");
+      addCloudRecord("ideas", idea).catch((error) => notice(`本機已儲存，雲端失敗：${friendlyError(error)}`));
+    });
+
+    document.querySelector("#tripForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const trip = {
+        id: crypto.randomUUID(),
+        title: document.querySelector("#tripTitle").value.trim(),
+        date: document.querySelector("#tripDate").value,
+        time: document.querySelector("#tripTime").value,
+        place: document.querySelector("#tripPlace").value.trim(),
+        photo: document.querySelector("#tripPhoto").value.trim(),
+        desc: document.querySelector("#tripDesc").value.trim(),
+        details: document.querySelector("#tripDetails").value.trim()
+      };
+
+      state.trips.unshift(trip);
+
+      event.target.reset();
+      save();
+      render();
+      showView("homeView");
+      notice("新行程上架，可以開始揪了");
+      addCloudRecord("trips", trip).catch((error) => notice(`本機已儲存，雲端失敗：${friendlyError(error)}`));
+    });
+
+    document.querySelector("#cloudForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      state.cloud = {
+        url: normalizeSupabaseUrl(document.querySelector("#cloudUrl").value),
+        key: document.querySelector("#cloudKey").value.trim()
+      };
+      save();
+      renderCloud();
+      notice("雲端設定已儲存");
+    });
+
+    document.querySelector("#syncDown").addEventListener("click", () => {
+      syncDownFromCloud().catch((error) => notice(`同步失敗：${friendlyError(error)}`));
+    });
+
+    document.querySelector("#syncUp").addEventListener("click", () => {
+      syncUpToCloud().catch((error) => notice(`推送失敗：${friendlyError(error)}`));
+    });
+
+    function friendlyError(error) {
+      const message = error?.message || String(error);
+
+      try {
+        const parsed = JSON.parse(message);
+        return parsed.message || parsed.hint || parsed.details || "檢查 SQL 權限";
+      } catch {
+        if (message.includes("Failed to fetch")) return "連線不到 Supabase";
+        if (message.length > 42) return `${message.slice(0, 42)}...`;
+        return message || "檢查 Supabase 設定";
+      }
+    }
+
+    render();
+
+    if (state.cloud.url && state.cloud.key) {
+      syncDownFromCloud(true).catch(() => {});
+      window.setInterval(() => {
+        syncDownFromCloud(true).catch(() => {});
+      }, 25000);
+    }
+
+    window.setTimeout(() => {
+      splash.classList.add("hide");
+    }, 3180);
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,26 @@
+{
+  "name": "Jooin",
+  "short_name": "Jooin",
+  "description": "Trip sign-up app for friends",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fbfb",
+  "theme_color": "#2389a8",
+  "icons": [
+    {
+      "src": "app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Admin",
+      "short_name": "Admin",
+      "url": "admin.html"
+    }
+  ]
+}

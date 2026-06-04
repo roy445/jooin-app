@@ -1,0 +1,1092 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>揪一下後台</title>
+  <meta name="theme-color" content="#2389a8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="揪一下後台" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="app-icon.svg" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='white'/%3E%3Cpath d='M18 22a20 20 0 0 1 28-1M48 28a20 20 0 0 1-7 20M34 52a20 20 0 0 1-18-11M14 34a20 20 0 0 1 3-10' fill='none' stroke='%232389a8' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='14' r='7' fill='%232389a8'/%3E%3Ccircle cx='14' cy='32' r='7' fill='%232389a8'/%3E%3Ccircle cx='32' cy='50' r='7' fill='%232389a8'/%3E%3Ccircle cx='50' cy='32' r='7' fill='%2372bed0'/%3E%3Cpath d='M50 6a8 8 0 0 0-8 8c0 7 8 15 8 15s8-8 8-15a8 8 0 0 0-8-8Z' fill='%2372bed0'/%3E%3Ccircle cx='50' cy='14' r='3' fill='white'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --ink: #232220;
+      --muted: #756f68;
+      --paper: #fffaf0;
+      --line: #eadfcf;
+      --mint: #91d6c4;
+      --coral: #ff8f70;
+      --sun: #ffd36a;
+      --white: #ffffff;
+      --shadow: 0 18px 45px rgba(60, 45, 25, 0.14);
+      --blue: #2389a8;
+      --blue-soft: #72bed0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 4%, rgba(114, 190, 208, 0.25), transparent 22rem),
+        linear-gradient(145deg, #f8fbfb 0%, #edf7f5 54%, #fff8ef 100%);
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(100%, 520px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 20px 16px 34px;
+      background: #f8fbfb;
+      border-left: 1px solid rgba(35, 137, 168, 0.08);
+      border-right: 1px solid rgba(35, 137, 168, 0.08);
+    }
+
+    body.locked header,
+    body.locked .hero,
+    body.locked main {
+      display: none;
+    }
+
+    .login-screen {
+      display: none;
+      min-height: calc(100vh - 54px);
+      place-items: center;
+    }
+
+    body.locked .login-screen {
+      display: grid;
+    }
+
+    .login-screen .panel {
+      animation: adminEnter 0.5s ease both;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 4px 0 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(35, 137, 168, 0.18);
+      animation: floaty 3.2s ease-in-out infinite;
+    }
+
+    .logo svg,
+    .link-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .logo svg {
+      width: 30px;
+      height: 30px;
+      stroke: var(--blue);
+      stroke-width: 2.1;
+    }
+
+    .logo .fill-blue {
+      fill: var(--blue);
+      stroke: #fff;
+      stroke-width: 1.5;
+    }
+
+    .logo .fill-soft {
+      fill: var(--blue-soft);
+      stroke: #fff;
+      stroke-width: 1.5;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .link-btn {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.86);
+      color: var(--ink);
+      box-shadow: 0 10px 22px rgba(50, 40, 20, 0.1);
+      text-decoration: none;
+    }
+
+    .hero {
+      padding: 18px 0 8px;
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 88% 8%, rgba(255, 211, 106, 0.48), transparent 5.4rem),
+        linear-gradient(155deg, #e6fbfb 0%, #ffffff 52%, #fff3e7 100%);
+      border: 1px solid rgba(35, 137, 168, 0.08);
+      padding: 18px 14px;
+    }
+
+    .hero h2 {
+      margin: 0 0 8px;
+      font-size: 31px;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 14px;
+      box-shadow: 0 14px 34px rgba(31, 86, 97, 0.1);
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    .form {
+      display: grid;
+      gap: 11px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: #4d4741;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid #ded0bd;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      padding: 12px;
+      min-height: 44px;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--coral);
+      box-shadow: 0 0 0 3px rgba(255, 143, 112, 0.18);
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .primary,
+    .secondary {
+      min-height: 46px;
+      border-radius: 8px;
+      font-weight: 900;
+    }
+
+    .primary {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 12px 20px rgba(35, 137, 168, 0.18);
+    }
+
+    .secondary {
+      background: #fff5e7;
+      color: var(--ink);
+      border: 1px solid #ead7bd;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .danger {
+      min-height: 38px;
+      border-radius: 8px;
+      background: #ffe8e1;
+      color: #9b321f;
+      border: 1px solid #ffc8b8;
+      font-weight: 900;
+      padding: 0 12px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .status::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #c9bfb4;
+    }
+
+    .status.on::before {
+      background: var(--mint);
+      box-shadow: 0 0 0 4px rgba(145, 214, 196, 0.22);
+    }
+
+    .sql-box {
+      min-height: 190px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .tiny-note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .item {
+      padding: 12px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .item-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .item span,
+    .item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .detail-text {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      white-space: pre-line;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      z-index: 10;
+      width: min(92vw, 420px);
+      transform: translate(-50%, 20px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #232220;
+      color: white;
+      box-shadow: 0 16px 35px rgba(35, 34, 32, 0.22);
+      transition: 0.24s ease;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-5px) rotate(4deg); }
+    }
+
+    @keyframes adminEnter {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (max-width: 360px) {
+      .two,
+      .button-row {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h2 {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body class="locked">
+  <div class="app">
+    <section class="login-screen">
+      <div class="panel">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M6.2 7.3a7.1 7.1 0 0 1 8.9-1.6"></path>
+              <path d="M17.8 8.7a7.1 7.1 0 0 1-1.1 8.2"></path>
+              <path d="M14.9 18.3a7.1 7.1 0 0 1-8.2-1.1"></path>
+              <path d="M5.2 14.9a7.1 7.1 0 0 1-.1-5.7"></path>
+              <circle class="fill-blue" cx="12" cy="5.2" r="2.1"></circle>
+              <circle class="fill-blue" cx="5.2" cy="12" r="2.1"></circle>
+              <circle class="fill-blue" cx="12" cy="18.8" r="2.1"></circle>
+              <circle class="fill-soft" cx="18.8" cy="12" r="2.1"></circle>
+              <path class="fill-soft" d="M18.7 2.7a2.5 2.5 0 0 0-2.5 2.5c0 2.2 2.5 4.6 2.5 4.6s2.5-2.4 2.5-4.6a2.5 2.5 0 0 0-2.5-2.5Z"></path>
+              <circle cx="18.7" cy="5.2" r=".7" stroke="#fff"></circle>
+            </svg>
+          </div>
+          <div>
+            <h1>後台登入</h1>
+            <span>輸入密碼才能管理行程</span>
+          </div>
+        </div>
+        <form class="form" id="loginForm" style="margin-top: 18px;">
+          <label>後台密碼
+            <input id="adminPassword" type="password" placeholder="輸入後台密碼" autocomplete="current-password" required />
+          </label>
+          <button class="primary" type="submit">登入後台</button>
+          <a class="secondary" href="index.html" style="display: grid; place-items: center; text-decoration: none;">回前台</a>
+        </form>
+      </div>
+    </section>
+
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M6.2 7.3a7.1 7.1 0 0 1 8.9-1.6"></path>
+            <path d="M17.8 8.7a7.1 7.1 0 0 1-1.1 8.2"></path>
+            <path d="M14.9 18.3a7.1 7.1 0 0 1-8.2-1.1"></path>
+            <path d="M5.2 14.9a7.1 7.1 0 0 1-.1-5.7"></path>
+            <circle class="fill-blue" cx="12" cy="5.2" r="2.1"></circle>
+            <circle class="fill-blue" cx="5.2" cy="12" r="2.1"></circle>
+            <circle class="fill-blue" cx="12" cy="18.8" r="2.1"></circle>
+            <circle class="fill-soft" cx="18.8" cy="12" r="2.1"></circle>
+            <path class="fill-soft" d="M18.7 2.7a2.5 2.5 0 0 0-2.5 2.5c0 2.2 2.5 4.6 2.5 4.6s2.5-2.4 2.5-4.6a2.5 2.5 0 0 0-2.5-2.5Z"></path>
+            <circle cx="18.7" cy="5.2" r=".7" stroke="#fff"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1>揪一下後台</h1>
+          <span>新增行程和整理朋友回覆</span>
+        </div>
+      </div>
+      <a class="link-btn" href="index.html" title="回前台" aria-label="回前台">
+        <svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg>
+      </a>
+    </header>
+
+    <section class="hero">
+      <h2>這裡只給你管理用</h2>
+      <p>朋友拿 `index.html` 報名和提意見，你自己打開 `admin.html` 新增行程、設定雲端、同步資料。</p>
+    </section>
+
+    <main class="grid">
+      <section class="panel">
+        <h3>新增行程</h3>
+        <form class="form" id="tripForm">
+          <label>行程名稱
+            <input id="tripTitle" type="text" placeholder="例如：淡水夕陽亂走" required />
+          </label>
+          <div class="two">
+            <label>日期
+              <input id="tripDate" type="date" required />
+            </label>
+            <label>時間
+              <input id="tripTime" type="time" required />
+            </label>
+          </div>
+          <label>集合地點
+            <input id="tripPlace" type="text" placeholder="例如：捷運紅樹林站 2 號出口" required />
+          </label>
+          <label>封面照片網址
+            <input id="tripPhoto" type="url" placeholder="貼 Unsplash 或自己的圖片網址" />
+          </label>
+          <label>行程描述
+            <textarea id="tripDesc" placeholder="簡單寫一下去哪、吃什麼、會不會很累" required></textarea>
+          </label>
+          <label>詳細流程
+            <textarea id="tripDetails" placeholder="例如：
+13:30 捷運站集合
+14:00 搭公車去海邊
+15:00 咖啡廳休息
+17:20 看夕陽
+交通：搭紅 26 或一起叫車" required></textarea>
+          </label>
+          <button class="primary" type="submit">新增行程</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h3>雲端設定</h3>
+        <div class="status" id="cloudStatus">雲端尚未設定</div>
+        <form class="form" id="cloudForm">
+          <label>Supabase Project URL
+            <input id="cloudUrl" type="url" placeholder="https://你的專案.supabase.co" />
+          </label>
+          <label>Supabase anon key
+            <input id="cloudKey" type="password" placeholder="貼上 anon public key" />
+          </label>
+          <div class="button-row">
+            <button class="primary" type="submit">儲存設定</button>
+            <button class="secondary" id="syncDown" type="button">從雲端同步</button>
+          </div>
+          <button class="secondary" id="syncUp" type="button">把目前資料推到雲端</button>
+        </form>
+        <p class="tiny-note">先在 Supabase SQL Editor 執行下面這段，再回來貼 Project URL 和 anon public key。</p>
+        <textarea class="sql-box" id="schemaSql" readonly></textarea>
+      </section>
+
+      <section class="panel">
+        <h3>朋友代碼</h3>
+        <form class="form" id="friendForm">
+          <label>朋友名字
+            <input id="friendName" type="text" placeholder="例如：阿明" required />
+          </label>
+          <label>登入代碼
+            <input id="friendCode" type="text" placeholder="例如：aming" required />
+          </label>
+          <button class="primary" type="submit">新增朋友代碼</button>
+        </form>
+        <p class="tiny-note">朋友打開前台只要輸入這個代碼，就會用對應名字記錄報名和意見。</p>
+        <div class="list" id="friendList" style="margin-top: 12px;"></div>
+      </section>
+
+      <section class="panel">
+        <h3>目前行程</h3>
+        <div class="list" id="tripList"></div>
+      </section>
+
+      <section class="panel">
+        <h3>報名名單</h3>
+        <div class="list" id="joinList"></div>
+      </section>
+
+      <section class="panel">
+        <h3>朋友意見</h3>
+        <div class="list" id="ideaList"></div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const ADMIN_PASSWORD = "play2026";
+    const DEFAULT_CLOUD = {
+      url: "https://cboetqyjxzvyuxijfgxq.supabase.co",
+      key: "sb_publishable_iPxis_8Z6_86E45qS9ZgkQ_il5wozoe"
+    };
+
+    if (sessionStorage.getItem("jooin_admin_ok") === "yes") {
+      document.body.classList.remove("locked");
+    }
+
+    const starterTrips = [
+      {
+        id: crypto.randomUUID(),
+        title: "北海岸吹風吃甜點",
+        date: "2026-06-07",
+        time: "13:30",
+        place: "捷運淡水站",
+        photo: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+        desc: "先去海邊走走，找一間看得到海的咖啡廳，傍晚看夕陽。",
+        details: "13:30 捷運淡水站集合\n14:00 搭公車到北海岸\n15:00 找海景咖啡廳休息\n17:20 看夕陽\n交通：捷運到淡水，後面搭公車或一起叫車"
+      },
+      {
+        id: crypto.randomUUID(),
+        title: "夜市吃到需要散步",
+        date: "2026-06-15",
+        time: "18:20",
+        place: "劍潭站 1 號出口",
+        photo: "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=80",
+        desc: "每個人挑一攤，最後投票誰點得最讚。吃完去河堤慢慢走。",
+        details: "18:20 劍潭站 1 號出口集合\n18:40 先吃主食\n19:30 每人挑一攤小吃\n20:30 買飲料去河堤散步\n交通：捷運到劍潭，結束可各自搭捷運回家"
+      }
+    ];
+
+    const schema = `create table if not exists trips (
+  id text primary key,
+  title text not null,
+  date date not null,
+  time time not null,
+  place text not null,
+  photo text,
+  description text not null,
+  details text,
+  created_at timestamptz default now()
+);
+
+alter table trips add column if not exists details text;
+
+create table if not exists friends (
+  code text primary key,
+  name text not null,
+  created_at timestamptz default now()
+);
+
+create table if not exists joins (
+  id text primary key,
+  trip_id text references trips(id) on delete cascade,
+  friend_code text,
+  name text not null,
+  note text,
+  created_at timestamptz default now()
+);
+
+alter table joins add column if not exists friend_code text;
+
+create table if not exists ideas (
+  id text primary key,
+  trip_id text references trips(id) on delete cascade,
+  friend_code text,
+  name text not null,
+  text text not null,
+  created_at timestamptz default now()
+);
+
+alter table ideas add column if not exists friend_code text;
+
+alter table trips enable row level security;
+alter table friends enable row level security;
+alter table joins enable row level security;
+alter table ideas enable row level security;
+
+drop policy if exists "friends can read trips" on trips;
+drop policy if exists "friends can add trips" on trips;
+drop policy if exists "friends can update trips" on trips;
+drop policy if exists "friends can delete trips" on trips;
+drop policy if exists "friends can read friends" on friends;
+drop policy if exists "friends can add friends" on friends;
+drop policy if exists "friends can update friends" on friends;
+drop policy if exists "friends can delete friends" on friends;
+drop policy if exists "friends can read joins" on joins;
+drop policy if exists "friends can add joins" on joins;
+drop policy if exists "friends can update joins" on joins;
+drop policy if exists "friends can delete joins" on joins;
+drop policy if exists "friends can read ideas" on ideas;
+drop policy if exists "friends can add ideas" on ideas;
+drop policy if exists "friends can update ideas" on ideas;
+drop policy if exists "friends can delete ideas" on ideas;
+
+create policy "friends can read trips" on trips for select using (true);
+create policy "friends can add trips" on trips for insert with check (true);
+create policy "friends can update trips" on trips for update using (true) with check (true);
+create policy "friends can delete trips" on trips for delete using (true);
+create policy "friends can read friends" on friends for select using (true);
+create policy "friends can add friends" on friends for insert with check (true);
+create policy "friends can update friends" on friends for update using (true) with check (true);
+create policy "friends can delete friends" on friends for delete using (true);
+create policy "friends can read joins" on joins for select using (true);
+create policy "friends can add joins" on joins for insert with check (true);
+create policy "friends can update joins" on joins for update using (true) with check (true);
+create policy "friends can delete joins" on joins for delete using (true);
+create policy "friends can read ideas" on ideas for select using (true);
+create policy "friends can add ideas" on ideas for insert with check (true);
+create policy "friends can update ideas" on ideas for update using (true) with check (true);
+create policy "friends can delete ideas" on ideas for delete using (true);`;
+
+    const state = {
+      trips: read("trips", starterTrips),
+      joins: read("joins", []),
+      ideas: read("ideas", []),
+      friends: read("friends", []),
+      cloud: readCloud()
+    };
+
+    const tripList = document.querySelector("#tripList");
+    const joinList = document.querySelector("#joinList");
+    const ideaList = document.querySelector("#ideaList");
+    const friendList = document.querySelector("#friendList");
+    const toast = document.querySelector("#toast");
+    const cloudStatus = document.querySelector("#cloudStatus");
+
+    document.querySelector("#loginForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const password = document.querySelector("#adminPassword").value;
+
+      if (password !== ADMIN_PASSWORD) {
+        notice("密碼不對，再試一次");
+        return;
+      }
+
+      sessionStorage.setItem("jooin_admin_ok", "yes");
+      document.body.classList.remove("locked");
+      notice("登入成功");
+    });
+
+    function read(key, fallback) {
+      const saved = localStorage.getItem(`jooin_${key}`);
+      return saved ? JSON.parse(saved) : fallback;
+    }
+
+    function readCloud() {
+      const saved = read("cloud", DEFAULT_CLOUD);
+      return {
+        url: normalizeSupabaseUrl(saved.url || DEFAULT_CLOUD.url),
+        key: saved.key || DEFAULT_CLOUD.key
+      };
+    }
+
+    function normalizeSupabaseUrl(url) {
+      return url.trim().replace(/\/rest\/v1\/?$/, "").replace(/\/$/, "");
+    }
+
+    function save() {
+      localStorage.setItem("jooin_trips", JSON.stringify(state.trips));
+      localStorage.setItem("jooin_joins", JSON.stringify(state.joins));
+      localStorage.setItem("jooin_ideas", JSON.stringify(state.ideas));
+      localStorage.setItem("jooin_friends", JSON.stringify(state.friends));
+      localStorage.setItem("jooin_cloud", JSON.stringify(state.cloud));
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    function escapeAttr(value) {
+      return String(value).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function notice(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(notice.timer);
+      notice.timer = window.setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function tripById(id) {
+      return state.trips.find((trip) => trip.id === id);
+    }
+
+    function render() {
+      document.querySelector("#schemaSql").value = schema;
+      document.querySelector("#cloudUrl").value = state.cloud.url || "";
+      document.querySelector("#cloudKey").value = state.cloud.key || "";
+      const isReady = Boolean(state.cloud.url && state.cloud.key);
+      cloudStatus.textContent = isReady ? "雲端已設定" : "雲端尚未設定";
+      cloudStatus.classList.toggle("on", isReady);
+
+      friendList.innerHTML = state.friends.length ? state.friends.map((friend) => `
+        <div class="item">
+          <div class="item-head">
+            <div>
+              <strong>${escapeHtml(friend.name)}</strong>
+              <span>代碼：${escapeHtml(friend.code)}</span>
+            </div>
+            <button class="danger" type="button" onclick="deleteFriend('${escapeAttr(friend.code)}')">刪除</button>
+          </div>
+        </div>
+      `).join("") : `<div class="item"><span>還沒有朋友代碼。</span></div>`;
+
+      tripList.innerHTML = state.trips.length ? state.trips.map((trip) => `
+        <div class="item">
+          <div class="item-head">
+            <div>
+              <strong>${escapeHtml(trip.title)}</strong>
+              <span>${escapeHtml(trip.date)} ${escapeHtml(trip.time)} · ${escapeHtml(trip.place)}</span>
+            </div>
+            <button class="danger" type="button" onclick="deleteTrip('${escapeAttr(trip.id)}')">刪除</button>
+          </div>
+          <p>${escapeHtml(trip.desc)}</p>
+          ${trip.details ? `<p class="detail-text">${escapeHtml(trip.details)}</p>` : ""}
+        </div>
+      `).join("") : `<div class="item"><span>還沒有行程。</span></div>`;
+
+      joinList.innerHTML = state.joins.length ? state.joins.slice().reverse().map((join) => {
+        const trip = tripById(join.tripId);
+        return `
+          <div class="item">
+            <div class="item-head">
+              <div>
+                <strong>${escapeHtml(join.name)} 要跟</strong>
+                <span>${escapeHtml(trip?.title || "已刪除的行程")}</span>
+              </div>
+              <button class="danger" type="button" onclick="deleteJoin('${escapeAttr(join.id)}')">刪除</button>
+            </div>
+            ${join.note ? `<p>${escapeHtml(join.note)}</p>` : ""}
+          </div>
+        `;
+      }).join("") : `<div class="item"><span>還沒有人報名。</span></div>`;
+
+      ideaList.innerHTML = state.ideas.length ? state.ideas.slice().reverse().map((idea) => {
+        const trip = tripById(idea.tripId);
+        return `
+          <div class="item">
+            <div class="item-head">
+              <div>
+                <strong>${escapeHtml(idea.name)} 提議</strong>
+                <span>${escapeHtml(trip?.title || "已刪除的行程")}</span>
+              </div>
+              <button class="danger" type="button" onclick="deleteIdea('${escapeAttr(idea.id)}')">刪除</button>
+            </div>
+            <p>${escapeHtml(idea.text)}</p>
+          </div>
+        `;
+      }).join("") : `<div class="item"><span>目前沒有意見。</span></div>`;
+    }
+    function canUseCloud() {
+      if (!state.cloud.url || !state.cloud.key) {
+        notice("先填 Supabase 設定");
+        return false;
+      }
+
+      return true;
+    }
+
+    async function cloudRequest(path, options = {}) {
+      const base = normalizeSupabaseUrl(state.cloud.url);
+      const response = await fetch(`${base}/rest/v1/${path}`, {
+        ...options,
+        headers: {
+          apikey: state.cloud.key,
+          Authorization: `Bearer ${state.cloud.key}`,
+          "Content-Type": "application/json",
+          Prefer: "resolution=merge-duplicates,return=minimal",
+          ...(options.headers || {})
+        }
+      });
+
+      if (!response.ok) throw new Error(await response.text());
+      if (response.status === 204) return null;
+      const text = await response.text();
+      return text ? JSON.parse(text) : null;
+    }
+
+    function tripToCloud(trip) {
+      return {
+        id: trip.id,
+        title: trip.title,
+        date: trip.date,
+        time: trip.time,
+        place: trip.place,
+        photo: trip.photo,
+        description: trip.desc,
+        details: trip.details || ""
+      };
+    }
+
+    function tripFromCloud(trip) {
+      return {
+        id: trip.id,
+        title: trip.title,
+        date: trip.date,
+        time: trip.time?.slice(0, 5) || "12:00",
+        place: trip.place,
+        photo: trip.photo || "",
+        desc: trip.description,
+        details: trip.details || ""
+      };
+    }
+
+    function joinToCloud(join) {
+      return { id: join.id, trip_id: join.tripId, friend_code: join.friendCode || null, name: join.name, note: join.note };
+    }
+
+    function joinFromCloud(join) {
+      return { id: join.id, tripId: join.trip_id, friendCode: join.friend_code || "", name: join.name, note: join.note || "" };
+    }
+
+    function ideaToCloud(idea) {
+      return { id: idea.id, trip_id: idea.tripId, friend_code: idea.friendCode || null, name: idea.name, text: idea.text };
+    }
+
+    function ideaFromCloud(idea) {
+      return { id: idea.id, tripId: idea.trip_id, friendCode: idea.friend_code || "", name: idea.name, text: idea.text };
+    }
+
+    function friendToCloud(friend) {
+      return { code: friend.code, name: friend.name };
+    }
+
+    function friendFromCloud(friend) {
+      return { code: friend.code, name: friend.name };
+    }
+
+    async function addCloudTrip(trip) {
+      if (!state.cloud.url || !state.cloud.key) return;
+      await cloudRequest("trips?on_conflict=id", {
+        method: "POST",
+        body: JSON.stringify(tripToCloud(trip))
+      });
+    }
+
+    async function syncDownFromCloud(quiet = false) {
+      if (!canUseCloud()) return;
+
+      const [trips, friends, joins, ideas] = await Promise.all([
+        cloudRequest("trips?select=*&order=date.asc"),
+        cloudRequest("friends?select=*&order=created_at.asc"),
+        cloudRequest("joins?select=*&order=created_at.asc"),
+        cloudRequest("ideas?select=*&order=created_at.asc")
+      ]);
+
+      state.trips = trips.map(tripFromCloud);
+      state.friends = friends.map(friendFromCloud);
+      state.joins = joins.map(joinFromCloud);
+      state.ideas = ideas.map(ideaFromCloud);
+      save();
+      render();
+      if (!quiet) notice("雲端資料同步完成");
+    }
+
+    async function syncUpToCloud() {
+      if (!canUseCloud()) return;
+
+      if (state.trips.length) {
+        await cloudRequest("trips?on_conflict=id", {
+          method: "POST",
+          body: JSON.stringify(state.trips.map(tripToCloud))
+        });
+      }
+
+      if (state.friends.length) {
+        await cloudRequest("friends?on_conflict=code", {
+          method: "POST",
+          body: JSON.stringify(state.friends.map(friendToCloud))
+        });
+      }
+
+      if (state.joins.length) {
+        await cloudRequest("joins?on_conflict=id", {
+          method: "POST",
+          body: JSON.stringify(state.joins.map(joinToCloud))
+        });
+      }
+
+      if (state.ideas.length) {
+        await cloudRequest("ideas?on_conflict=id", {
+          method: "POST",
+          body: JSON.stringify(state.ideas.map(ideaToCloud))
+        });
+      }
+
+      notice("目前資料已推到雲端");
+    }
+
+    async function deleteCloudRecord(table, column, value) {
+      if (!state.cloud.url || !state.cloud.key) return;
+      await cloudRequest(`${table}?${column}=eq.${encodeURIComponent(value)}`, { method: "DELETE" });
+    }
+
+    window.deleteFriend = (code) => {
+      state.friends = state.friends.filter((friend) => friend.code !== code);
+      save();
+      render();
+      deleteCloudRecord("friends", "code", code).catch((error) => notice(`本機已刪除，雲端失敗：${friendlyError(error)}`));
+    };
+
+    window.deleteTrip = (id) => {
+      state.trips = state.trips.filter((trip) => trip.id !== id);
+      state.joins = state.joins.filter((join) => join.tripId !== id);
+      state.ideas = state.ideas.filter((idea) => idea.tripId !== id);
+      save();
+      render();
+      deleteCloudRecord("trips", "id", id).catch((error) => notice(`本機已刪除，雲端失敗：${friendlyError(error)}`));
+    };
+
+    window.deleteJoin = (id) => {
+      state.joins = state.joins.filter((join) => join.id !== id);
+      save();
+      render();
+      deleteCloudRecord("joins", "id", id).catch((error) => notice(`本機已刪除，雲端失敗：${friendlyError(error)}`));
+    };
+
+    window.deleteIdea = (id) => {
+      state.ideas = state.ideas.filter((idea) => idea.id !== id);
+      save();
+      render();
+      deleteCloudRecord("ideas", "id", id).catch((error) => notice(`本機已刪除，雲端失敗：${friendlyError(error)}`));
+    };
+
+    document.querySelector("#tripForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const trip = {
+        id: crypto.randomUUID(),
+        title: document.querySelector("#tripTitle").value.trim(),
+        date: document.querySelector("#tripDate").value,
+        time: document.querySelector("#tripTime").value,
+        place: document.querySelector("#tripPlace").value.trim(),
+        photo: document.querySelector("#tripPhoto").value.trim(),
+        desc: document.querySelector("#tripDesc").value.trim(),
+        details: document.querySelector("#tripDetails").value.trim()
+      };
+
+      state.trips.unshift(trip);
+      event.target.reset();
+      save();
+      render();
+      notice("新行程已新增");
+      addCloudTrip(trip).catch((error) => notice(`本機已儲存，雲端失敗：${friendlyError(error)}`));
+    });
+
+    document.querySelector("#friendForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const friend = {
+        name: document.querySelector("#friendName").value.trim(),
+        code: document.querySelector("#friendCode").value.trim().toLowerCase()
+      };
+
+      if (!friend.name || !friend.code) return;
+
+      state.friends = state.friends.filter((item) => item.code !== friend.code);
+      state.friends.push(friend);
+      event.target.reset();
+      save();
+      render();
+      notice("朋友代碼已新增");
+
+      if (state.cloud.url && state.cloud.key) {
+        cloudRequest("friends?on_conflict=code", {
+          method: "POST",
+          body: JSON.stringify(friendToCloud(friend))
+        }).catch((error) => notice(`本機已儲存，雲端失敗：${friendlyError(error)}`));
+      }
+    });
+
+    document.querySelector("#cloudForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      state.cloud = {
+        url: normalizeSupabaseUrl(document.querySelector("#cloudUrl").value),
+        key: document.querySelector("#cloudKey").value.trim()
+      };
+      save();
+      render();
+      notice("雲端設定已儲存");
+    });
+
+    document.querySelector("#syncDown").addEventListener("click", () => {
+      syncDownFromCloud().catch((error) => notice(`同步失敗：${friendlyError(error)}`));
+    });
+
+    document.querySelector("#syncUp").addEventListener("click", () => {
+      syncUpToCloud().catch((error) => notice(`推送失敗：${friendlyError(error)}`));
+    });
+
+    function friendlyError(error) {
+      const message = error?.message || String(error);
+
+      try {
+        const parsed = JSON.parse(message);
+        return parsed.message || parsed.hint || parsed.details || "檢查 SQL 權限";
+      } catch {
+        if (message.includes("Failed to fetch")) return "連線不到 Supabase";
+        if (message.length > 42) return `${message.slice(0, 42)}...`;
+        return message || "檢查 Supabase 設定";
+      }
+    }
+
+    render();
+
+    if (state.cloud.url && state.cloud.key) {
+      syncDownFromCloud(true).catch(() => {});
+      window.setInterval(() => {
+        syncDownFromCloud(true).catch(() => {});
+      }, 25000);
+    }
+
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
+
